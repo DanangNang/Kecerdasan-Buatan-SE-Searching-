@@ -1,31 +1,26 @@
-# Implementasi Algoritma Genetika untuk Minimasi Fungsi Matematika
+# Case-Based Searching: Genetic Algorithm (Searching.py)
 
-Tugas ini merupakan bagian dari **Case Based Searching - Kecerdasan Buatan (RPL)** untuk mencari nilai minimum dari fungsi matematis tertentu menggunakan Algoritma Genetika (GA) tanpa bantuan library eksternal GA.
+Proyek ini mengimplementasikan **Algoritma Genetika (GA)** untuk menyelesaikan masalah optimasi numerik. [cite_start]Program dirancang untuk mencari nilai $x_1$ dan $x_2$ yang menghasilkan nilai minimum pada fungsi matematis tertentu tanpa menggunakan library eksternal GA[cite: 7, 24, 50].
 
 ## 📋 Deskripsi Masalah
-Mencari nilai $x_1$ dan $x_2$ pada rentang $-10 \le x \le 10$ yang meminimalkan fungsi:
+Meminimalkan fungsi berikut:
 $$f(x_{1},x_{2})=-(sin(x_{1})cos(x_{2})tan(x_{1}+x_{2})+\frac{1}{2}exp(1-\sqrt{x_{2}}^{2}))$$
+[cite_start]Dengan batasan domain[cite: 4, 6]:
+* $-10 \le x_1 \le 10$
+* $-10 \le x_2 \le 10$
 
-## 🛠️ Analisis & Desain GA
-Berikut adalah parameter dan metode yang digunakan dalam program ini:
-
-* **Ukuran Populasi**: 50 individu.
-* **Rancangan Kromosom**: Representasi Biner (40 bit). 
-    * 20 bit pertama untuk $x_1$.
-    * 20 bit sisanya untuk $x_2$.
-* **Metode Dekode**: Konversi biner ke riil sesuai domain $[-10, 10]$.
-* **Pemilihan Orangtua**: *Roulette Wheel Selection*.
-* **Operasi Genetik**:
-    * **Crossover**: *Single-point Crossover* dengan probabilitas $P_c = 0.8$.
-    * **Mutasi**: *Bit-flip Mutation* dengan probabilitas $P_m = 0.1$.
-* **Pergantian Generasi**: *Elitism* (Menyimpan individu terbaik dari generasi sebelumnya).
-* **Kriteria Penghentian**: Loop evolusi maksimal 100 generasi.
+## ⚙️ Komponen Algoritma
+[cite_start]Program ini mengimplementasikan 7 proses utama GA secara manual [cite: 17-23]:
+1. **Inisialisasi Populasi**: Membangun individu biner secara acak.
+2. **Dekode Kromosom**: Mengonversi bit biner menjadi nilai riil dalam rentang $[-10, 10]$.
+3. **Perhitungan Fitness**: Evaluasi individu berdasarkan fungsi objektif.
+4. **Pemilihan Orangtua**: Menggunakan *Roulette Wheel Selection*.
+5. **Crossover**: *Single-point crossover* untuk pertukaran genetik.
+6. **Mutasi**: *Bit-flip mutation* untuk menjaga variasi populasi.
+7. **Pergantian Generasi**: Strategi *Elitism* untuk mempertahankan individu terbaik.
 
 ## 🚀 Cara Menjalankan
-Pastikan Anda sudah menginstal Python (versi 3.x direkomendasikan) pada perangkat Anda.
-
-1. Simpan kode program ke dalam file bernama `Searching.py`.
-2. Buka terminal atau command prompt.
-3. Jalankan perintah berikut:
+1. Pastikan Python 3.x telah terinstal.
+2. Jalankan script utama:
    ```bash
    python Searching.py
