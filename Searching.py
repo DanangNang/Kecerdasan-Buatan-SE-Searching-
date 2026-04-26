@@ -33,38 +33,65 @@ def hitung_fitness(kromosom, low, high):
 
 # --- 4. PEMILIHAN ORANGTUA [cite: 20] ---
 def pemilihan_orangtua(populasi, fitness_values):
-    """
-    TODO: Implementasikan metode pemilihan orangtua.
-    Saran: Gunakan metode Roulette Wheel atau Tournament Selection.
-    Gunakan list fitness_values untuk menentukan probabilitas pemilihan.
-    """
-    pass
+    parents = []
+    sum_fitness = sum(fitness_values)
+    norm_fitness = [x/sum_fitness for x in fitness_values]
+    cumulative_fitness = []
+    start = 0
+    
+    for norm_value in norm_fitness:
+        start+=norm_value
+        cumulative_fitness.append(start)
+    
+    for n in range(2):
+        rand_number = random.uniform(0,1)
+        individual_number = 0
+        
+        for score in cumulative_fitness:
+            if(rand_number<=score):
+                parents.append(populasi[individual_number])
+                break
+            individual_number+=1
+    
+    return parents
+
 
 # --- 5. CROSSOVER (PINDAH SILANG) [cite: 21] ---
 def crossover(p1, p2, pc):
-    """
-    TODO: Implementasikan metode pindah silang (crossover).
-    Gunakan parameter 'pc' (Probabilitas Crossover)[cite: 13].
-    Saran: Gunakan Single-point crossover dengan menukar potongan list kromosom.
-    """
-    pass
+    if random.random()<pc:
+        titik_potong = random.randint(1, len(p1) - 1)
+        offspring1 = p1[:titik_potong] + p2[titik_potong:]
+        offspring2 = p2[:titik_potong] + p1[titik_potong:]
+    else:
+        offspring1 = p1[:]
+        offspring2 = p2[:]
+
+    return offspring1, offspring2
+
 
 # --- 6. MUTASI [cite: 22] ---
 def mutasi(kromosom, pm):
-    """
-    TODO: Implementasikan metode mutasi genetik.
-    Gunakan parameter 'pm' (Probabilitas Mutasi)[cite: 13].
-    Saran: Lakukan perulangan pada setiap bit, jika random < pm, balik nilainya (0 jadi 1).
-    """
-    pass
+    for i in range(len(kromosom)):
+        if random.random()<pm:
+            kromosom[i] = 1 - kromosom[i]
+
+    return kromosom    
+    
 
 # --- 7. PERGANTIAN GENERASI (Seleksi Survivor) [cite: 23] ---
 def pergantian_generasi(populasi_lama, populasi_baru, fitness_lama, fitness_baru):
-    """
-    TODO: Implementasikan metode seleksi survivor untuk generasi berikutnya[cite: 14].
-    Saran: Gunakan strategi Elitism (masukkan individu terbaik dari populasi lama ke baru).
-    """
-    pass
+    idx = sorted(range(len(fitness_lama)),
+                            key=lambda i: fitness_lama[i],
+                            reverse=True)[0]
+    
+    elite_individual = populasi_lama[idx]
+    elite_fitness = fitness_lama[idx]
+
+    populasi_baru.insert(0, elite_individual)
+    fitness_baru.insert(0, elite_fitness)
+
+    return populasi_baru[:len(populasi_lama)]
+    
 
 # --- FUNGSI UTAMA ---
 def main():
@@ -87,10 +114,12 @@ def main():
         fitness_values = [d[0] for d in fitness_data]
         
         populasi_anak = []
+        
         while len(populasi_anak) < ukuran_pop:
-            p1 = pemilihan_orangtua(populasi, fitness_values)
-            p2 = pemilihan_orangtua(populasi, fitness_values)
-            
+            parents = pemilihan_orangtua(populasi, fitness_values)
+            p1 = parents[0]
+            p2 = parents[1]
+
             c1, c2 = crossover(p1, p2, pc)
             mutasi(c1, pm)
             mutasi(c2, pm)
@@ -103,14 +132,34 @@ def main():
         # Pergantian Generasi
         populasi = pergantian_generasi(populasi, populasi_anak[:ukuran_pop], fitness_values, fitness_anak_values)
 
-    # Output Akhir
-    """
-    TODO: 
-    1. Cari kromosom terbaik dari populasi akhir. [cite: 27]
-    2. Dekode kromosom tersebut untuk mendapatkan x1 dan x2. [cite: 28]
-    3. Tampilkan hasilnya ke layar.
-    """
-    print("\n[TUGAS TEMAN: Tampilkan Hasil Optimasi Di Sini]")
+    # --- 1. Cari kromosom terbaik dari populasi akhir ---
+    #hitung fitness akhir
+    fitness_akhir = [hitung_fitness(ind, low, high)[0] for ind in populasi]
+
+    #cari indeks nilai fitness maks
+    indeks_terbaik = fitness_akhir.index(max(fitness_akhir))
+
+    #ambil kromosom terbaik dan nilai fitness-nya
+    kromosom_terbaik = populasi[indeks_terbaik]
+    fitness_terbaik = fitness_akhir[indeks_terbaik]
+
+    # --- 2. Dekode kromosom tersebut untuk mendapatkan x1 dan x2 ---
+    #decode kromosom
+    x1_terbaik, x2_terbaik = decode(kromosom_terbaik, low, high)
+
+    #hitung nilai f(x1, x2)
+    _, nilai_objektif = hitung_fitness(kromosom_terbaik, low, high)
+
+    # --- 3. Tampilkan hasilnya ke layar ---
+    print("\n" + "="*40)
+    print("      HASIL OPTIMASI ALGORITMA GENETIKA")
+    print("="*40)
+    print(f"Kromosom Terbaik : {kromosom_terbaik}")
+    print(f"Nilai x1         : {x1_terbaik:.6f}")
+    print(f"Nilai x2         : {x2_terbaik:.6f}")
+    print(f"Nilai f(x1, x2)  : {nilai_objektif:.6f}")
+    print(f"Nilai Fitness    : {fitness_terbaik:.6f}")
+    print("="*40)
 
 if __name__ == "__main__":
     main()
